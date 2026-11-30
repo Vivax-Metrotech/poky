@@ -1,0 +1,113 @@
+From: FLS Build <build@vivax-metrotech.com>
+Subject: [PATCH] mke2fs: use the inherited descriptor for a double-forced fd path
+
+A recovery coordinator can hold an exclusive whole-device claim while passing
+an already-open, unmounted child partition to mke2fs. The independent busy
+probe and the subsequent O_EXCL reopen cannot acquire a second claim.
+
+For the explicitly double-forced, canonical /proc/self/fd/N form only, use
+libext2fs's existing unixfd I/O manager. Validate the inherited writable
+descriptor and do not reopen it or create an undo file. Other device-name and
+force modes retain their existing behavior. This does not establish mount or
+writer exclusion: the caller must retain that responsibility.
+
+Upstream-Status: Inappropriate [recovery coordinator's preopened-device interface]
+Signed-off-by: FLS Build <build@vivax-metrotech.com>
+---
+ misc/mke2fs.8.in |  9 +++++++++
+ misc/mke2fs.c    | 40 +++++++++++++++++++++++++++++++++++++---
+ 2 files changed, 46 insertions(+), 3 deletions(-)
+
+diff --git a/misc/mke2fs.c b/misc/mke2fs.c
+--- a/misc/mke2fs.c
++++ b/misc/mke2fs.c
+@@ -3218,6 +3218,8 @@ int main (int argc, char *argv[])
+ 	char		opt_string[40];
+ 	char		*hash_alg_str;
+ 	int		itable_zeroed = 0;
++	int		device_fd = -1;
++	char		fd_name[32];
+ 	blk64_t		overhead;
+ 
+ #ifdef ENABLE_NLS
+@@ -3229,6 +3231,37 @@ int main (int argc, char *argv[])
+ #endif
+ 	PRS(argc, argv);
+ 
++	/* The caller owns exclusion when supplying an already-open device. */
++	if (force >= 2 && !strncmp(device_name, "/proc/self/fd/", 14)) {
++		char *end;
++		long selected;
++		int mode;
++		struct stat info;
++		char canonical[64];
++
++		errno = 0;
++		selected = strtol(device_name + 14, &end, 10);
++		if (errno || !device_name[14] || *end ||
++		    selected < 3 || selected > INT_MAX)
++			goto invalid_device_fd;
++		device_fd = (int)selected;
++		snprintf(canonical, sizeof(canonical), "/proc/self/fd/%d", device_fd);
++		mode = fcntl(device_fd, F_GETFL);
++		if (strcmp(canonical, device_name) || mode < 0 ||
++		    (mode & O_ACCMODE) != O_RDWR || (mode & O_APPEND) ||
++		    fstat(device_fd, &info) ||
++		    (!S_ISREG(info.st_mode) && !S_ISBLK(info.st_mode)) ||
++		    undo_file || android_sparse_file)
++			goto invalid_device_fd;
++		snprintf(fd_name, sizeof(fd_name), "%d", device_fd);
++	}
++	goto device_fd_checked;
++invalid_device_fd:
++	com_err(program_name, 0, "%s",
++		_("invalid inherited writable filesystem descriptor"));
++	exit(1);
++device_fd_checked:
++	;
+ #ifdef CONFIG_TESTIO_DEBUG
+ 	if (getenv("TEST_IO_FLAGS") || getenv("TEST_IO_BLOCK")) {
+ 		io_ptr = test_io_manager;
+@@ -3235,9 +3268,10 @@ int main (int argc, char *argv[])
+ 		test_io_backing_manager = default_io_manager;
+ 	} else
+ #endif
+-		io_ptr = default_io_manager;
++		io_ptr = device_fd < 0 ? default_io_manager : unixfd_io_manager;
+ 
+-	if (undo_file != NULL || should_do_undo(device_name)) {
++	if (device_fd < 0 &&
++	    (undo_file != NULL || should_do_undo(device_name))) {
+ 		retval = mke2fs_setup_tdb(device_name, &io_ptr);
+ 		if (retval)
+ 			exit(1);
+@@ -3275,7 +3309,7 @@ int main (int argc, char *argv[])
+ 					   &fs_param, sparse_io_manager, &fs);
+ 		free(android_sparse_params);
+ 	} else
+-		retval = ext2fs_initialize(device_name, flags, &fs_param,
++		retval = ext2fs_initialize(device_fd < 0 ? device_name : fd_name, flags, &fs_param,
+ 					   io_ptr, &fs);
+ 	if (retval) {
+ 		com_err(device_name, retval, "%s",
+diff --git a/misc/mke2fs.8.in b/misc/mke2fs.8.in
+--- a/misc/mke2fs.8.in
++++ b/misc/mke2fs.8.in
+@@ -376,6 +376,15 @@ In order to force \fBmke2fs\fR
+ to create a file system even if the file system appears to be in use
+ or is mounted (a truly dangerous thing to do), this option must be
+ specified twice.
++With two force options and an exact \fI/proc/self/fd/N\fR device name,
++use the inherited, already-open read/write descriptor directly, rather
++than reopening it with a new exclusive claim.
++Only regular files and block devices on descriptors numbered at least
++three are accepted. Undo files and Android sparse output are not supported
++in this mode.
++The caller must establish and retain unmounted-device and exclusive-writer
++custody; supplying a descriptor does not establish either condition.
++Other device names and force modes are unchanged.
+ .TP
+ .BI \-g " blocks-per-group"
+ Specify the number of blocks in a block group.  There is generally no
+-- 
+2.43.0
