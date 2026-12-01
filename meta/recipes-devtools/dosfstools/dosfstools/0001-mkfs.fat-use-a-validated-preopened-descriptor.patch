@@ -1,0 +1,113 @@
+From: FLS Build <build@vivax-metrotech.com>
+Subject: [PATCH] mkfs.fat: support an explicit preopened descriptor target
+
+A recovery coordinator may retain an exclusive whole-device claim while
+passing an already-open, unmounted child partition to the formatter. Opening
+that partition again with O_EXCL fails even though the caller owns the claim.
+
+Add an explicit --use-existing-fd mode for canonical /proc/self/fd/N targets.
+Require an inherited read/write, non-append block or regular-file descriptor
+at least 3, and duplicate it privately instead of reopening its device. Refuse
+creation mode. Normal device names and invocations keep their exclusive open.
+The caller must independently retain mount and writer exclusion.
+
+Upstream-Status: Inappropriate [recovery coordinator's preopened-device interface]
+Signed-off-by: FLS Build <build@vivax-metrotech.com>
+---
+--- a/src/mkfs.fat.c
++++ b/src/mkfs.fat.c
+@@ -1456,6 +1456,7 @@
+     fprintf(stderr, "  --variant=TYPE  Select variant TYPE of filesystem (standard or Atari)\n");
+     fprintf(stderr, "\n");
+     fprintf(stderr, "  --invariant     Use constants for randomly generated or time based values\n");
++    fprintf(stderr, "  --use-existing-fd  Use a held writable /proc/self/fd/N target without reopening it\n");
+     fprintf(stderr, "  --offset=SECTOR Write the filesystem at a specific sector into the device file.\n");
+     fprintf(stderr, "  --help          Show this help message and exit\n");
+     exit(exitval);
+@@ -1473,15 +1474,18 @@
+     struct device_info devinfo;
+     int i = 0, pos, ch;
+     int create = 0;
++    int use_existing_fd = 0;
+     unsigned long long cblocks = 0;
+     int blocks_specified = 0;
+     struct timeval create_timeval;
+     long long conversion;
+ 
+-    enum {OPT_HELP=1000, OPT_INVARIANT, OPT_MBR, OPT_VARIANT, OPT_CODEPAGE, OPT_OFFSET};
++    enum {OPT_HELP=1000, OPT_INVARIANT, OPT_MBR, OPT_VARIANT, OPT_CODEPAGE, OPT_OFFSET,
++          OPT_USE_EXISTING_FD};
+     const struct option long_options[] = {
+ 	    {"codepage",  required_argument, NULL, OPT_CODEPAGE},
+ 	    {"invariant", no_argument,       NULL, OPT_INVARIANT},
++	    {"use-existing-fd", no_argument, NULL, OPT_USE_EXISTING_FD},
+ 	    {"mbr",       optional_argument, NULL, OPT_MBR},
+ 	    {"variant",   required_argument, NULL, OPT_VARIANT},
+ 	    {"offset",    required_argument, NULL, OPT_OFFSET},
+@@ -1773,6 +1777,10 @@
+ 	    create_time = 1426325213;
+ 	    break;
+ 
++        case OPT_USE_EXISTING_FD:
++            use_existing_fd = 1;
++            break;
++
+ 	case OPT_MBR:
+ 	    if (!optarg || !strcasecmp(optarg, "y") || !strcasecmp(optarg, "yes"))
+ 	        fill_mbr_partition = 1;
+@@ -1858,7 +1866,35 @@
+     if (check && listfile)	/* Auto and specified bad block handling are mutually */
+ 	die("-c and -l are incompatible");	/* exclusive of each other! */
+ 
+-    if (!create) {
++    if (use_existing_fd) {
++        static const char prefix[] = "/proc/self/fd/";
++        const char *number;
++        char *end;
++        long inherited;
++        int flags;
++        struct stat info;
++
++        if (create)
++            die("--use-existing-fd cannot be used with -C");
++        if (strncmp(device_name, prefix, sizeof(prefix) - 1))
++            die("--use-existing-fd requires a canonical /proc/self/fd/N target");
++        number = device_name + sizeof(prefix) - 1;
++        if (*number < '1' || *number > '9')
++            die("--use-existing-fd requires a canonical descriptor >= 3");
++        errno = 0;
++        inherited = strtol(number, &end, 10);
++        if (errno || *end || inherited < 3 || inherited > INT_MAX)
++            die("--use-existing-fd requires a canonical descriptor >= 3");
++        flags = fcntl((int)inherited, F_GETFL);
++        if (flags < 0 || (flags & O_ACCMODE) != O_RDWR || (flags & O_APPEND) ||
++            fstat((int)inherited, &info) < 0 ||
++            (!S_ISBLK(info.st_mode) && !S_ISREG(info.st_mode)))
++            die("--use-existing-fd requires a writable non-append block device or file");
++        check_mount(device_name);
++        dev = fcntl((int)inherited, F_DUPFD_CLOEXEC, 3);
++        if (dev < 0)
++            pdie("unable to duplicate inherited device descriptor");
++    } else if (!create) {
+ 	check_mount(device_name);	/* Is the device already mounted? */
+ 	dev = open(device_name, O_EXCL | O_RDWR);	/* Is it a suitable device to build the FS on? */
+ 	if (dev < 0) {
+--- a/manpages/mkfs.fat.8.in
++++ b/manpages/mkfs.fat.8.in
+@@ -218,6 +218,16 @@
+ Multiple runs of \fBmkfs.fat\fP on the same device create identical results
+ with this option.
+ Its main purpose is testing \fBmkfs.fat\fP.
++.IP "\fB\-\-use-existing-fd\fP" 4
++Use a preopened writable block-device or regular-file descriptor instead of
++opening the target again with an exclusive claim.
++The target must be exactly \fI/proc/self/fd/N\fP, where N is a canonical decimal
++descriptor number at least 3, open for reading and writing without append mode.
++The descriptor is duplicated privately with close-on-exec; the caller's
++descriptor is not closed or replaced.
++This option cannot be combined with \fB\-C\fP.
++The caller must retain independent mount and writer exclusion for the target.
++Normal target names and invocations without this option are unchanged.
+ .\" ----------------------------------------------------------------------------
+ .SH BUGS
+ \fBmkfs.fat\fP can not create boot-able filesystems.
