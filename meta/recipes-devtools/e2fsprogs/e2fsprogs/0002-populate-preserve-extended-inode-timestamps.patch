@@ -1,0 +1,86 @@
+From: FLS Build <build@vivax-metrotech.com>
+Subject: [PATCH] populate: preserve extended inode timestamps from stat
+
+set_inode_extra reads and writes only the original 128-byte inode. This
+discards nanoseconds and clamps post-2038 timestamps even when the destination
+inode has ext4 timestamp extension fields. A compressed PAX archive therefore
+needs a separate metadata repair after mke2fs -d has imported its files.
+
+Read and write the large inode, retaining the existing extra-field layout.
+Encode each available timestamp extension from the stat seconds/nanoseconds,
+and retain signed-second clamping for old inodes without extension fields.
+Honor SOURCE_DATE_EPOCH at fractional boundaries as well as whole seconds.
+
+Upstream-Status: Pending
+Signed-off-by: FLS Build <build@vivax-metrotech.com>
+---
+diff --git a/misc/create_inode.c b/misc/create_inode.c
+--- a/misc/create_inode.c
++++ b/misc/create_inode.c
+@@ -119,14 +119,41 @@
+ 	return t;
+ }
+ 
++static void set_inode_timestamp(ext2_filsys fs, __u32 *seconds, __u32 *extra,
++			       int have_extra, time_t value, long nsec)
++{
++	time_t clamped = clamped_time(fs, value);
++
++	if ((fs->flags2 & EXT2_FLAG2_USE_FAKE_TIME) && value >= fs->now)
++		nsec = 0;
++	if (have_extra) {
++		*seconds = (__u32) clamped;
++		*extra = __encode_extra_time(clamped, nsec);
++	} else {
++		*seconds = (__u32) clamp(clamped, INT32_MIN, INT32_MAX);
++	}
++}
++
+ /* Set the uid, gid, mode and time for the inode */
+ errcode_t set_inode_extra(ext2_filsys fs, ext2_ino_t ino,
+ 				 const struct stat *st)
+ {
+ 	errcode_t		retval;
+-	struct ext2_inode	inode;
++	struct ext2_inode_large	inode = { 0 };
++	long atime_nsec = 0, ctime_nsec = 0, mtime_nsec = 0;
++
++#if HAVE_STRUCT_STAT_ST_ATIM
++	atime_nsec = st->st_atim.tv_nsec;
++	ctime_nsec = st->st_ctim.tv_nsec;
++	mtime_nsec = st->st_mtim.tv_nsec;
++#endif
++	if (atime_nsec < 0 || atime_nsec >= 1000000000 ||
++	    ctime_nsec < 0 || ctime_nsec >= 1000000000 ||
++	    mtime_nsec < 0 || mtime_nsec >= 1000000000)
++		return EINVAL;
+ 
+-	retval = ext2fs_read_inode(fs, ino, &inode);
++	retval = ext2fs_read_inode_full(fs, ino, (struct ext2_inode *) &inode,
++				      sizeof(inode));
+         if (retval) {
+ 		com_err(__func__, retval, _("while reading inode %u"), ino);
+ 		return retval;
+@@ -137,11 +164,18 @@
+ 	inode.i_gid = st->st_gid;
+ 	ext2fs_set_i_gid_high(inode, st->st_gid >> 16);
+ 	inode.i_mode = (LINUX_S_IFMT & inode.i_mode) | (~S_IFMT & st->st_mode);
+-	ext2fs_inode_xtime_set(&inode, i_atime, clamped_time(fs, st->st_atime));
+-	ext2fs_inode_xtime_set(&inode, i_ctime, clamped_time(fs, st->st_ctime));
+-	ext2fs_inode_xtime_set(&inode, i_mtime, clamped_time(fs, st->st_mtime));
++	set_inode_timestamp(fs, &inode.i_atime, &inode.i_atime_extra,
++		ext2fs_inode_includes(ext2fs_inode_actual_size(&inode), i_atime_extra),
++		st->st_atime, atime_nsec);
++	set_inode_timestamp(fs, &inode.i_ctime, &inode.i_ctime_extra,
++		ext2fs_inode_includes(ext2fs_inode_actual_size(&inode), i_ctime_extra),
++		st->st_ctime, ctime_nsec);
++	set_inode_timestamp(fs, &inode.i_mtime, &inode.i_mtime_extra,
++		ext2fs_inode_includes(ext2fs_inode_actual_size(&inode), i_mtime_extra),
++		st->st_mtime, mtime_nsec);
+ 
+-	retval = ext2fs_write_inode(fs, ino, &inode);
++	retval = ext2fs_write_inode_full(fs, ino, (struct ext2_inode *) &inode,
++				       sizeof(inode));
+ 	if (retval)
+ 		com_err(__func__, retval, _("while writing inode %u"), ino);
+ 	return retval;
