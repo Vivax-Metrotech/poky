@@ -39,17 +39,20 @@ EXTRA_OECONF = "--disable-ldap \
 CACHED_CONFIGUREVARS += "ac_cv_path_YAT2M=./yat2m"
 
 # A minimal package containing just enough to run gpg+gpgagent (E.g. use gpgme in opkg)
-PACKAGES =+ "${PN}-gpg"
+PACKAGES =+ "${PN}-gpg ${PN}-gpgv"
 FILES:${PN}-gpg = " \
 	${bindir}/gpg \
 	${bindir}/gpg-agent \
 "
 
+# Signature-only consumers do not need signing tools or a running agent.
+FILES:${PN}-gpgv = "${bindir}/gpgv"
+
 # Normal package (gnupg) should depend on minimal package (gnupg-gpg)
 # to ensure all tools are included. This is done only in non-native
 # builds. Native builds don't have sub-packages, so appending RDEPENDS
 # in this case breaks recipe parsing.
-RDEPENDS:${PN} += "${@ "" if ("native" in d.getVar("PN")) else (d.getVar("PN") + "-gpg")}"
+RDEPENDS:${PN} += "${@ "" if ("native" in d.getVar("PN")) else (d.getVar("PN") + "-gpg " + d.getVar("PN") + "-gpgv")}"
 
 RRECOMMENDS:${PN} = "pinentry"
 
