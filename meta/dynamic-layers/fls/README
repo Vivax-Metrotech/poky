@@ -1,0 +1,10 @@
+FLS source additions
+====================
+
+These public recipe extensions are enabled through BBFILES_DYNAMIC only when
+the "fls" layer collection is present. Product services and configuration remain
+in meta-fls; source changes to software such as GNU Wget belong here.
+
+The Wget extension and four backports were moved unchanged from meta-fls. The
+base recipe retains its GPL-3.0-only license declaration. This relocation does
+not change the selected version, upstream archive checksum or patch contents.
