@@ -19,8 +19,13 @@ easier access for another. 'ASLR bypass itself is not a vulnerability.'"
 CVE_STATUS_GROUPS += "CVE_STATUS_STABLE_BACKPORTS"
 CVE_STATUS_STABLE_BACKPORTS = "CVE-2025-15281 CVE-2026-0861 CVE-2026-0915 CVE-2026-4437 CVE-2026-4438 \
     CVE-2026-4046 \
+    CVE-2026-5435 CVE-2026-6238 CVE-2026-5928 CVE-2026-5450 \
+    CVE-2026-6791 CVE-2026-6368 CVE-2026-19499 CVE-2026-77117 \
+    CVE-2026-80489 CVE-2026-18374 CVE-2026-8674 CVE-2026-89092 \
+    CVE-2026-97399 CVE-2026-84243 CVE-2026-100290 CVE-2026-115819 \
+    CVE-2026-121757 \
 "
-CVE_STATUS_STABLE_BACKPORTS[status] = "cpe-stable-backport: fix available in used git hash"
+CVE_STATUS_STABLE_BACKPORTS[status] = "cpe-stable-backport: fixes committed in maintained release/2.43/master through c35a0335cad5f6d0a48f38b59c08610e2e166711"
 
 DEPENDS += "gperf-native bison-native"
 
@@ -53,7 +58,6 @@ SRC_URI =  "${GLIBC_GIT_URI};branch=${SRCBRANCH};name=glibc \
            file://0020-fix-create-thread-failed-in-unprivileged-process-BZ-.patch \
            file://0021-tests-Skip-2-qemu-tests-that-can-hang-in-oe-selftest.patch \
            file://0022-Propagate-ffile-prefix-map-from-CFLAGS-to-ASFLAGS.patch \
-           file://0023-CVE-2026-5450.patch \
 "
 B = "${WORKDIR}/build-${TARGET_SYS}"
 S = "${WORKDIR}/git"
