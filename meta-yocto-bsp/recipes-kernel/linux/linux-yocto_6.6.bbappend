@@ -12,12 +12,12 @@ KMACHINE:genericx86 ?= "common-pc"
 KMACHINE:genericx86-64 ?= "common-pc-64"
 KMACHINE:beaglebone-yocto ?= "beaglebone"
 
-SRCREV_machine:genericx86 ?= "06644f0d7193d7ec39d7fe41939a21953e7a0c65"
-SRCREV_machine:genericx86-64 ?= "06644f0d7193d7ec39d7fe41939a21953e7a0c65"
-SRCREV_machine:beaglebone-yocto ?= "06644f0d7193d7ec39d7fe41939a21953e7a0c65"
+SRCREV_machine:genericx86 ?= "3ad693476cb4cc113480e15b2ae7da1e432b5262"
+SRCREV_machine:genericx86-64 ?= "3ad693476cb4cc113480e15b2ae7da1e432b5262"
+SRCREV_machine:beaglebone-yocto ?= "8919dd56bc1ff6df60d7fec34b03ea95857a3148"
 
-LINUX_VERSION:genericx86 = "6.6.21"
-LINUX_VERSION:genericx86-64 = "6.6.21"
-LINUX_VERSION:beaglebone-yocto = "6.6.21"
+LINUX_VERSION:genericx86 = "6.6.162"
+LINUX_VERSION:genericx86-64 = "6.6.162"
+LINUX_VERSION:beaglebone-yocto = "6.6.162"
 
 require fls/linux-yocto_6.6.inc

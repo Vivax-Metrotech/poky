@@ -246,7 +246,7 @@ section:
    ``linux-yocto-4.12`` kernel and be in the ``standard/base`` branch::
 
       $ cd ~
-      $ git clone git://git.yoctoproject.org/linux-yocto-4.12 --branch standard/base
+      $ git clone https://git.yoctoproject.org/linux-yocto-4.12 --branch standard/base
       Cloning into 'linux-yocto-4.12'...
       remote: Counting objects: 6097195, done.
       remote: Compressing objects: 100% (901026/901026), done.
@@ -273,7 +273,7 @@ section:
    ``yocto-kernel-cache`` and switch to the ``yocto-4.12`` branch::
 
       $ cd ~
-      $ git clone git://git.yoctoproject.org/yocto-kernel-cache --branch yocto-4.12
+      $ git clone https://git.yoctoproject.org/yocto-kernel-cache --branch yocto-4.12
       Cloning into 'yocto-kernel-cache'...
       remote: Counting objects: 22639, done.
       remote: Compressing objects: 100% (9761/9761), done.
@@ -695,21 +695,6 @@ the ":ref:`kernel-dev/common:getting ready to develop using ``devtool```" Sectio
    Use the following ``devtool`` command to check out the code::
 
       $ devtool modify linux-yocto
-
-   .. note::
-
-      During the checkout operation, there is a bug that could cause
-      errors such as the following:
-
-      .. code-block:: none
-
-              ERROR: Taskhash mismatch 2c793438c2d9f8c3681fd5f7bc819efa versus
-                     be3a89ce7c47178880ba7bf6293d7404 for
-                     /path/to/esdk/layers/poky/meta/recipes-kernel/linux/linux-yocto_4.10.bb.do_unpack
-
-
-      You can safely ignore these messages. The source code is correctly
-      checked out.
 
 #. *Edit the Source Files* Follow these steps to make some simple
    changes to the source files:
