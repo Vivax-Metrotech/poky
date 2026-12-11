@@ -71,12 +71,18 @@ python () {
                 'CVE-2018-10902': '39675f7a7c7e7702f7d5341f1e0d01db746543a0',
                 'CVE-2018-10876': '8844618d8aa7a9973e7b527d038a2a589665002c',
                 'CVE-2018-10882': 'c37e9e013469521d9adb932d17a1795c139b36db',
+                'CVE-2018-10840': '8a2b307c21d4b290e3cbe33f768f194286d07c23',
+                'CVE-2018-14625': '834e772c8db0c6a275d75315d90aba4ebbb1e249',
+                'CVE-2019-3819': '13054abbaa4f1fd4e6f3b4b63439ec033b4c8035',
                 'CVE-2020-16119': '2a63dd0edf388802074f1d4d6b588a3b4c380688 (DCCP sockets retired)',
                 'CVE-2020-27815': 'c61b3e4839007668360ed8b87d7da96d2e59fc6c',
                 'CVE-2021-20265': 'fa0dc04df259ba2df3ce1920e9690c7842f8fa4b',
+                'CVE-2021-3669': '20401d1058f3f841f35a594ac2fc1293710e55b9',
+                'CVE-2021-3759': '18319498fdd4cdf8c1c2c48cd432863b1f915d6f',
                 'CVE-2022-0286': '105cd17a866017b45f3c45901b394c711c97bf40',
                 'CVE-2022-2663': '0efe125cfb99e6773a7434f3463f7c2fa28f3a43',
                 'CVE-2022-3523': '16ce101db85db694a91380aa4c89b25530871d33',
+                'CVE-2022-3435': '61b91eb33a69c3be11b259c5ea484505cd79f883',
                 'CVE-2022-3567': '364f997b5cfe1db0d63a390fe7c801fa2b3115f6',
                 'CVE-2022-3621': '21a87d88c2253350e115029f14fe2a10a7e6c856',
                 'CVE-2022-3624': '4f5d33f4f798b1c6d92b613f0087f639d9836971',
@@ -91,6 +97,9 @@ python () {
                 'CVE-2023-1075': 'ffe2a22562444720b05bdfeb999c03e810d84cbb',
                 'CVE-2023-1076': '66b2c338adce580dfce2199591e65e2bab889cff and a096ccca6e503a5c575717ff8a36ace27510ab0a',
                 'CVE-2023-6176': 'cfaa80c91f6f99b9342b6557f0f0e1143e434066',
+                'CVE-2023-3772': '00374d9b6d9f932802b55181be9831aa948e5b7c',
+                'CVE-2023-3773': '5e2424708da7207087934c5c75211e8584d553a0',
+                'CVE-2023-6610': '567320c46a60a3c39b69aa1df802d753817a3f86',
             }
             for cve, commits in included.items():
                 d.setVarFlag('CVE_STATUS', cve,
@@ -152,6 +161,7 @@ python () {
             # Primary records identify these subsystems. The production gate
             # verifies real Kconfig declarations and generated option states.
             disabled = {
+                'CVE-2021-3714': 'CONFIG_KSM',
                 'CVE-2026-43326': 'CONFIG_SCHED_CLASS_EXT',
                 'CVE-2026-46017': 'CONFIG_TRANSPARENT_HUGEPAGE',
                 'CVE-2026-53106': 'CONFIG_BPF_SYSCALL',
@@ -166,6 +176,10 @@ python () {
                 d.setVarFlag('CVE_STATUS', cve,
                     'not-applicable-config: %s is not enabled in this kernel build; '
                     'https://www.cve.org/CVERecord?id=%s' % (symbol, cve))
+            d.setVarFlag('CVE_STATUS', 'CVE-2022-4543',
+                'not-applicable-config: this build targets ARM32, not the Intel '
+                'x86 KPTI entry path affected by EntryBleed; '
+                'https://www.cve.org/CVERecord?id=CVE-2022-4543')
 }
 
 # symbol_why.py/kconfiglib in this scarthgap tree cannot parse newer 6.18
