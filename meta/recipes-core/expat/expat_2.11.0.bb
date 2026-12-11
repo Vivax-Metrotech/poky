@@ -10,22 +10,13 @@ VERSION_TAG = "${@d.getVar('PV').replace('.', '_')}"
 
 SRC_URI = "${GITHUB_BASE_URI}/download/R_${VERSION_TAG}/expat-${PV}.tar.bz2  \
            file://run-ptest \
-           file://CVE-2026-66046-01.patch \
-           file://CVE-2026-66046-02.patch \
-           file://CVE-2026-76641.patch \
-           file://CVE-2026-76956.patch \
-           file://CVE-2026-76957-01.patch \
-           file://CVE-2026-76957-02.patch \
-           file://CVE-2026-93990-01.patch \
-           file://CVE-2026-93990-02.patch \
-           file://CVE-2026-102633.patch \
-           file://CVE-2026-77214.patch \
            "
 
 GITHUB_BASE_URI = "https://github.com/libexpat/libexpat/releases/"
 UPSTREAM_CHECK_REGEX = "releases/tag/R_(?P<pver>.+)"
 
-SRC_URI[sha256sum] = "b4cc2483927d5e90bf8c40b44a6b95b368b42a8a96e25883fce188b48a92b670"
+# The earlier 2.8.3 backports are included in the upstream release changelog.
+SRC_URI[sha256sum] = "e4fad0deffe151dbb4ba23226211a4c607765bebfbe02772db3644a928482777"
 
 EXTRA_OECMAKE:class-native += "-DEXPAT_BUILD_DOCS=OFF"
 
