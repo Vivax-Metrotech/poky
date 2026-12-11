@@ -45,13 +45,34 @@ do_install:append:class-target() {
 # add for ptest support
 SRC_URI += " \
     file://run-ptest \
-    file://0001-tests-fix-TESTSUITE_AT.patch \
+    file://ubuntu-CVE-2026-5704.patch \
+    file://ubuntu-CVE-2025-45582-1.patch \
+    file://ubuntu-CVE-2025-45582-2.patch \
+    file://ubuntu-CVE-2025-45582-3.patch \
+    file://ubuntu-CVE-2025-45582-4.patch \
+    file://ubuntu-CVE-2025-45582-5.patch \
+    file://ubuntu-CVE-2025-45582-6.patch \
+    file://ubuntu-CVE-2025-45582-7.patch \
+    file://ubuntu-CVE-2025-45582-8.patch \
+    file://ubuntu-CVE-2025-45582-9.patch \
+    file://ubuntu-CVE-2025-45582-10.patch \
+    file://ubuntu-CVE-2025-45582-gnulib-1.patch \
+    file://ubuntu-CVE-2025-45582-gnulib-2.patch \
+    file://ubuntu-CVE-2025-45582-gnulib-3.patch \
+    file://ubuntu-CVE-2025-45582-gnulib-4.patch \
+    file://ubuntu-CVE-2025-45582-gnulib-5.patch \
+    file://ubuntu-CVE-2025-45582-gnulib-6.patch \
+    file://ubuntu-CVE-2026-5704-2.patch \
+    file://ubuntu-CVE-2026-5704-3.patch \
+    file://ubuntu-CVE-2026-5704-4.patch \
+    file://ubuntu-CVE-2026-5704-5.patch \
+    file://ubuntu-CVE-2026-18477_1.patch \
+    file://ubuntu-CVE-2026-18477_2.patch \
+    file://ubuntu-CVE-2026-18477_3.patch \
+    file://ubuntu-CVE-2026-18508.patch \
+    file://0001-tests-refresh-security-inventory.patch \
     file://0002-tests-check-for-recently-fixed-bug.patch \
     file://0003-Exclude-VCS-directory-with-writing-from-an-archive.patch \
-    file://CVE-2026-5704-dependent_p1.patch \
-    file://CVE-2026-5704-dependent_p2.patch \
-    file://CVE-2026-5704.patch \
-    file://CVE-2026-5704-regression.patch \
 "
 
 inherit ptest
