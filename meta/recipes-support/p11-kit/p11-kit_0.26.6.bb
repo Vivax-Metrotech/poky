@@ -13,6 +13,10 @@ DEPENDS:append = "${@' glib-2.0' if d.getVar('GTKDOC_ENABLED') == 'True' else ''
 SRC_URI = "https://github.com/p11-glue/p11-kit/releases/download/${PV}/p11-kit-${PV}.tar.xz"
 SRC_URI[sha256sum] = "5fda95dc89964af32dbd8e01b139c166717cf96c4fee3d601bcd60bdb23d23c6"
 
+# NEWS records the fix in 0.26.3; rpc-attribute.c/rpc-server.c retain its depth
+# guards and test-rpc-message.c/test-rpc.c retain the nested-template tests.
+CVE_STATUS[CVE-2026-13757] = "fixed-version: upstream recursion-depth fix 0eedd4ddd7c924f9cbb4ac496b3fda699435c3cf is included since 0.26.3 and in this 0.26.6 release https://security-tracker.debian.org/tracker/CVE-2026-13757"
+
 PACKAGECONFIG ??= ""
 PACKAGECONFIG[manpages] = "-Dman=true,-Dman=false,libxslt-native"
 PACKAGECONFIG[trust-paths] = "-Dtrust_paths=/etc/ssl/certs/ca-certificates.crt,,,ca-certificates"
