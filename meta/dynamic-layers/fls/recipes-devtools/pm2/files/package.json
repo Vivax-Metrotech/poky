@@ -1,0 +1,9 @@
+{
+  "name": "fls-pm2-runtime",
+  "version": "7.1.4",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "pm2": "7.1.4"
+  }
+}
