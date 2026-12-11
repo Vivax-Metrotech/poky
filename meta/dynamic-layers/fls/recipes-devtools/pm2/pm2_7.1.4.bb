@@ -3,6 +3,7 @@ HOMEPAGE = "https://github.com/Unitech/pm2"
 RECIPE_MAINTAINER = "Johan Overby <johan.overby@vxmt.com>"
 LICENSE = "AGPL-3.0-only & Apache-2.0 & ISC & MIT & Python-2.0"
 LIC_FILES_CHKSUM = "file://node_modules/pm2/LICENSE;md5=a6581f7541364c7c688155e68c15fb98"
+PR = "r1"
 
 SRC_URI = "file://package.json;subdir=pm2-runtime \
            file://audit-runtime.cjs \
@@ -13,7 +14,7 @@ S = "${WORKDIR}/pm2-runtime"
 inherit allarch
 
 DEPENDS = "nodejs-prebuilt-native"
-RDEPENDS:${PN} = "nodejs"
+RDEPENDS:${PN} = "nodejs bash"
 CVE_PRODUCT = "pm2"
 
 do_configure[noexec] = "1"
