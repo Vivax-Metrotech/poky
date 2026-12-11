@@ -30,6 +30,9 @@ FILES:${PN} += " \
     ${libdir}/pkcs11/*.la \
     ${systemd_user_unitdir}/*"
 
+PACKAGES =+ "${PN}-zsh-completion"
+FILES:${PN}-zsh-completion = "${datadir}/zsh/site-functions"
+
 # PN contains p11-kit-proxy.so, a symlink to a loadable module
 INSANE_SKIP:${PN} = "dev-so"
 
