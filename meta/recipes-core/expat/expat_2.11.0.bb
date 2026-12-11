@@ -9,6 +9,9 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=f4fedd6116da0e171f7cb4d2923d7ac2"
 VERSION_TAG = "${@d.getVar('PV').replace('.', '_')}"
 
 SRC_URI = "${GITHUB_BASE_URI}/download/R_${VERSION_TAG}/expat-${PV}.tar.bz2  \
+           file://CVE-2026-137992.patch;striplevel=2 \
+           file://entropy-bool.patch;striplevel=2 \
+           file://CVE-2026-139881.patch;striplevel=2 \
            file://run-ptest \
            "
 
