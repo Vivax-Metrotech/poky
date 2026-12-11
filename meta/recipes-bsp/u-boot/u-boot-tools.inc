@@ -40,7 +40,9 @@ do_compile () {
 	# build$ ../git/scripts/setlocalversion ../git
 	# ""-dirty
 	# (i.e. creating a hardlink dirties the index)
-	cd ${S}; git diff; cd ${B}
+	if [ -d ${S}/.git ]; then
+	    git -C ${S} diff
+	fi
 
 	oe_runmake -C ${S} tools-only_defconfig O=${B}
 

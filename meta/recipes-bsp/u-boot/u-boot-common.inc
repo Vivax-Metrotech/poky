@@ -12,18 +12,13 @@ PE = "1"
 
 CVE_PRODUCT = "u-boot:u-boot denx:u-boot"
 
-# We use the revision in order to avoid having to fetch it from the
-# repo during parse
-SRCREV = "866ca972d6c3cabeaf6dbac431e8e08bb30b3c8e"
+# Immutable upstream v2026.10 release, shared by firmware and host tools.
+# The release contains the older security backports; do not reapply them.
+SRCREV = "5508406582f6f7120dce0c4b3059819a41788db2"
+SRC_URI = "https://git.u-boot-project.org/u-boot/u-boot/-/releases/v${PV}/downloads/u-boot-${PV}.tar.bz2"
+SRC_URI[sha256sum] = "3f856da3cbbc93af51ff95fde18588a348b4a26723b01d9841e999d988481015"
 
-SRC_URI = "git://source.denx.de/u-boot/u-boot.git;protocol=https;branch=master \
-           file://CVE-2025-24857.patch \
-           file://CVE-2026-29007_29008.patch \
-           file://CVE-2026-29007-options.patch \
-           file://CVE-2026-29009.patch \
-"
-
-S = "${WORKDIR}/git"
+S = "${WORKDIR}/u-boot-v${PV}"
 B = "${WORKDIR}/build"
 
 inherit pkgconfig
