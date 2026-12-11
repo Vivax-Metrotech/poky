@@ -1,5 +1,5 @@
 FILESEXTRAPATHS:prepend:beaglebone-yocto := "${THISDIR}/fls/files:"
-PR:beaglebone-yocto = "r7"
+PR:beaglebone-yocto = "r8"
 
 COMPATIBLE_MACHINE:beaglebone-yocto = "beaglebone-yocto"
 KBRANCH:beaglebone-yocto = "v6.18/standard/beaglebone"
@@ -20,6 +20,8 @@ SRC_URI:append:beaglebone-yocto = " \
     file://0008-am335x-skip-unused-omap-voltage-layer.patch \
     file://0009-mfd-tps65217-use-parent-binding-for-legacy-children.patch \
     file://0010-netfs-fix-size-accounting-and-readahead.patch \
+    file://0011-io-uring-zcrx-fix-error-lifetime.patch \
+    file://0012-smb-fix-range-page-cache.patch \
     file://fls-production.scc \
 "
 
@@ -111,6 +113,10 @@ python () {
             for cve, commits in included.items():
                 d.setVarFlag('CVE_STATUS', cve,
                     'fixed-version: maintained 6.18.65 source includes upstream fix ' + commits)
+            d.setVarFlag('CVE_STATUS', 'CVE-2016-0774',
+                'cpe-incorrect: specific incomplete vendor 3.2/3.10 pipe backport '
+                'is absent; modern iov_iter implementation checked by fls_pipe_cve_guard; '
+                'https://security-tracker.debian.org/tracker/CVE-2016-0774')
         if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.67') >= 0:
             d.setVarFlag('CVE_STATUS', 'CVE-2026-53091',
                 'fixed-version: fixed by upstream stable 6.18.67 GSO validation')
@@ -195,3 +201,14 @@ python () {
 # symbol_why.py/kconfiglib in this scarthgap tree cannot parse newer 6.18
 # Kconfig syntax like "transitional", so skip the audit-only config check.
 do_kernel_configcheck[noexec] = "${@'1' if d.getVar('MACHINE') == 'beaglebone-yocto' else ''}"
+
+python do_fls_pipe_cve_guard() {
+    if d.getVar('MACHINE') != 'beaglebone-yocto':
+        return
+    from pathlib import Path
+    pipe = (Path(d.getVar('S')) / 'fs/pipe.c').read_text()
+    if (any(token in pipe for token in ('__copy_to_user_inatomic', '__copy_from_user_inatomic')) or
+            any(token not in pipe for token in ('copy_page_to_iter(', 'copy_page_from_iter('))):
+        bb.fatal('CVE-2016-0774 source guard: recheck pipe iterator implementation')
+}
+addtask fls_pipe_cve_guard after do_patch before do_configure
