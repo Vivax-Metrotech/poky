@@ -18,6 +18,7 @@ SRC_URI[archive.sha256sum] = "98087fd181d9070724f3fbc65c7377db03038eb92bd882374d
 
 # Disputed as a security issue, but fixed in d39f780
 CVE_STATUS[CVE-2023-45322] = "disputed: issue requires memory allocation to fail"
+CVE_STATUS[CVE-2025-6170] = "fixed-version: fixed in 2.14.5; release NEWS records the interactive-shell buffer overflow fix, upstream c340e419505cf4bf1d9ed7019a87cc00ec200434"
 
 BINCONFIG = "${bindir}/xml2-config"
 
