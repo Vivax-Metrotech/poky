@@ -18,6 +18,9 @@ SRCREV = "866ca972d6c3cabeaf6dbac431e8e08bb30b3c8e"
 
 SRC_URI = "git://source.denx.de/u-boot/u-boot.git;protocol=https;branch=master \
            file://CVE-2025-24857.patch \
+           file://CVE-2026-29007_29008.patch \
+           file://CVE-2026-29007-options.patch \
+           file://CVE-2026-29009.patch \
 "
 
 S = "${WORKDIR}/git"
