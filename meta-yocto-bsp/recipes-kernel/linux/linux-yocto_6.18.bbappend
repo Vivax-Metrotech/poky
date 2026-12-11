@@ -1,5 +1,5 @@
 FILESEXTRAPATHS:prepend:beaglebone-yocto := "${THISDIR}/fls/files:"
-PR:beaglebone-yocto = "r6"
+PR:beaglebone-yocto = "r7"
 
 COMPATIBLE_MACHINE:beaglebone-yocto = "beaglebone-yocto"
 KBRANCH:beaglebone-yocto = "v6.18/standard/beaglebone"
@@ -19,6 +19,7 @@ SRC_URI:append:beaglebone-yocto = " \
     file://0007-am335x-system-timer-post-init-providers.patch \
     file://0008-am335x-skip-unused-omap-voltage-layer.patch \
     file://0009-mfd-tps65217-use-parent-binding-for-legacy-children.patch \
+    file://0010-netfs-fix-size-accounting-and-readahead.patch \
     file://fls-production.scc \
 "
 
@@ -35,6 +36,10 @@ SRCREV_meta:beaglebone-yocto = "b8749a29aeeda8c68874c58fbc0f2df39d8c9e98"
 LINUX_VERSION:beaglebone-yocto = "6.18.67"
 SRC_URI[stable66.sha256sum] = "4339f9954239599460b99961d874a44a9dc7f1c4ff8e6d02863829267429c468"
 SRC_URI[stable67.sha256sum] = "59d2edb60cd7e631efa2be9ff56e024e527322fb23d0948c74c47a6a1d5ce1bf"
+
+# The increment diffs update Makefile's stable version during do_patch.
+# Checking the checkout before patching incorrectly rejects a fresh build.
+addtask kernel_version_sanity_check after do_patch before do_configure
 
 # Kernel.org increment diffs have no mail header. Add provenance only after
 # fetch checksum verification; do not disable patch-status QA for board patches.
@@ -174,6 +179,7 @@ python () {
                 'CVE-2026-68103': 'CONFIG_DRM_AMDGPU',
                 'CVE-2026-98106': 'CONFIG_DRM_GPUSVM',
                 'CVE-2026-98115': 'CONFIG_SMB_SERVER',
+                'CVE-2026-98124': 'CONFIG_FSCACHE',
                 'CVE-2026-98153': 'CONFIG_NVME_CORE',
             }
             for cve, symbol in disabled.items():
