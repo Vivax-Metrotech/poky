@@ -117,6 +117,11 @@ python () {
                 'cpe-incorrect: specific incomplete vendor 3.2/3.10 pipe backport '
                 'is absent; modern iov_iter implementation checked by fls_pipe_cve_guard; '
                 'https://security-tracker.debian.org/tracker/CVE-2016-0774')
+            d.setVarFlag('CVE_STATUS', 'CVE-2020-10742',
+                'fixed-version: upstream 91f79c43d1b54d7154b118860d81b39bad07dfff '
+                'removed nfs_direct_write_schedule_segment in v3.16; iterator path '
+                'checked by fls_nfs_cve_guard; Red Hat engineering confirms vendor-only '
+                'fix in https://bugzilla.redhat.com/show_bug.cgi?id=1835127#c10')
         if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.67') >= 0:
             d.setVarFlag('CVE_STATUS', 'CVE-2026-53091',
                 'fixed-version: fixed by upstream stable 6.18.67 GSO validation')
@@ -212,3 +217,23 @@ python do_fls_pipe_cve_guard() {
         bb.fatal('CVE-2016-0774 source guard: recheck pipe iterator implementation')
 }
 addtask fls_pipe_cve_guard after do_patch before do_configure
+
+python do_fls_nfs_cve_guard() {
+    if d.getVar('MACHINE') != 'beaglebone-yocto':
+        return
+    from pathlib import Path
+    import re
+    direct = (Path(d.getVar('S')) / 'fs/nfs/direct.c').read_text()
+    if 'nfs_direct_write_schedule_segment' in direct or 'struct iovec' in direct:
+        bb.fatal('CVE-2020-10742 source guard: old segmented NFS direct-write path returned')
+    match = re.search(r'static ssize_t nfs_direct_write_schedule_iovec\([^\n]*\n.*?^}',
+                      direct, re.MULTILINE | re.DOTALL)
+    body = match.group(0) if match else ''
+    required = ('struct iov_iter *iter', 'while (iov_iter_count(iter))',
+                'iov_iter_get_pages_alloc2(iter, &pagevec,',
+                'npages = (result + pgbase + PAGE_SIZE - 1) / PAGE_SIZE;',
+                'for (i = 0; i < npages; i++)', 'kvfree(pagevec);')
+    if any(token not in body for token in required):
+        bb.fatal('CVE-2020-10742 source guard: recheck NFS iterator page allocation/bounds')
+}
+addtask fls_nfs_cve_guard after do_patch before do_configure do_cve_check
