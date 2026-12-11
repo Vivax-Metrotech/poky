@@ -65,6 +65,36 @@ python () {
         if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.65') >= 0:
             for cve in ('CVE-2026-43391', 'CVE-2026-53078', 'CVE-2026-53089', 'CVE-2026-53260'):
                 d.setVarFlag('CVE_STATUS', cve, 'fixed-version: present in maintained Yocto 6.18.65 sources')
+            # Fixing commits linked by the primary records, verified as
+            # ancestors of selected maintained source e280c8952749.
+            included = {
+                'CVE-2018-10902': '39675f7a7c7e7702f7d5341f1e0d01db746543a0',
+                'CVE-2018-10876': '8844618d8aa7a9973e7b527d038a2a589665002c',
+                'CVE-2018-10882': 'c37e9e013469521d9adb932d17a1795c139b36db',
+                'CVE-2020-16119': '2a63dd0edf388802074f1d4d6b588a3b4c380688 (DCCP sockets retired)',
+                'CVE-2020-27815': 'c61b3e4839007668360ed8b87d7da96d2e59fc6c',
+                'CVE-2021-20265': 'fa0dc04df259ba2df3ce1920e9690c7842f8fa4b',
+                'CVE-2022-0286': '105cd17a866017b45f3c45901b394c711c97bf40',
+                'CVE-2022-2663': '0efe125cfb99e6773a7434f3463f7c2fa28f3a43',
+                'CVE-2022-3523': '16ce101db85db694a91380aa4c89b25530871d33',
+                'CVE-2022-3567': '364f997b5cfe1db0d63a390fe7c801fa2b3115f6',
+                'CVE-2022-3621': '21a87d88c2253350e115029f14fe2a10a7e6c856',
+                'CVE-2022-3624': '4f5d33f4f798b1c6d92b613f0087f639d9836971',
+                'CVE-2022-3629': '7e97cfed9929eaabc41829c395eb0d1350fccb9d',
+                'CVE-2022-3630': 'fb24771faf72a2fd62b3b6287af3c610c3ec9cf1',
+                'CVE-2022-3633': '8c21c54a53ab21842f5050fa090f26b03c0313d6',
+                'CVE-2022-3636': '17a5f6a78dc7b8db385de346092d7d9f9dc24df6',
+                'CVE-2022-3646': 'd0d51a97063db4704a5ef6bc978dddab1636a306',
+                'CVE-2022-42895': 'b1a2cd50c0357f243b7435a732b4e62ba3157a2e',
+                'CVE-2023-1073': 'b12fece4c64857e5fab4290bf01b2e0317a88456',
+                'CVE-2023-1074': '458e279f861d3f61796894cd158b780765a1569f',
+                'CVE-2023-1075': 'ffe2a22562444720b05bdfeb999c03e810d84cbb',
+                'CVE-2023-1076': '66b2c338adce580dfce2199591e65e2bab889cff and a096ccca6e503a5c575717ff8a36ace27510ab0a',
+                'CVE-2023-6176': 'cfaa80c91f6f99b9342b6557f0f0e1143e434066',
+            }
+            for cve, commits in included.items():
+                d.setVarFlag('CVE_STATUS', cve,
+                    'fixed-version: maintained 6.18.65 source includes upstream fix ' + commits)
         if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.67') >= 0:
             d.setVarFlag('CVE_STATUS', 'CVE-2026-53091',
                 'fixed-version: fixed by upstream stable 6.18.67 GSO validation')
@@ -75,11 +105,16 @@ python () {
         # these fixes; do not turn this into a generic unpatched-CVE exclusion.
         fixed_in = {
             '6.18.40': ('CVE-2026-53005',),
-            '6.18.42': ('CVE-2026-45897', 'CVE-2026-45901', 'CVE-2026-53090'),
-            '6.18.49': ('CVE-2026-64082',),
-            '6.18.50': ('CVE-2026-43009', 'CVE-2026-64068'),
-            '6.18.52': ('CVE-2026-64210',),
+            '6.18.42': ('CVE-2026-45897', 'CVE-2026-45901', 'CVE-2026-46130', 'CVE-2026-53090'),
+            '6.18.49': ('CVE-2026-45963', 'CVE-2026-64082'),
+            '6.18.50': (
+                'CVE-2026-23459', 'CVE-2026-43009', 'CVE-2026-43344',
+                'CVE-2026-53102', 'CVE-2026-53113', 'CVE-2026-53313', 'CVE-2026-64068',
+            ),
+            '6.18.52': ('CVE-2026-53178', 'CVE-2026-64210'),
+            '6.18.55': ('CVE-2026-52988',),
             '6.18.57': (
+                'CVE-2025-71308', 'CVE-2025-71313', 'CVE-2026-23328',
                 'CVE-2026-23374', 'CVE-2026-43115', 'CVE-2026-43228',
                 'CVE-2026-43299', 'CVE-2026-43308', 'CVE-2026-53017',
                 'CVE-2026-53257', 'CVE-2026-53401', 'CVE-2026-64013',
@@ -90,10 +125,22 @@ python () {
                 'CVE-2026-64325', 'CVE-2026-64388', 'CVE-2026-64400',
                 'CVE-2026-98049', 'CVE-2026-98131', 'CVE-2026-98134',
                 'CVE-2026-98162',
+                'CVE-2026-31501', 'CVE-2026-31771', 'CVE-2026-31777',
+                'CVE-2026-43022', 'CVE-2026-43045', 'CVE-2026-43191',
+                'CVE-2026-43204', 'CVE-2026-43310', 'CVE-2026-43311',
+                'CVE-2026-43414', 'CVE-2026-43443', 'CVE-2026-45961',
+                'CVE-2026-45991', 'CVE-2026-46032', 'CVE-2026-46210',
+                'CVE-2026-46245', 'CVE-2026-46298', 'CVE-2026-46311',
+                'CVE-2026-46330', 'CVE-2026-52949', 'CVE-2026-52956',
+                'CVE-2026-52960', 'CVE-2026-52965', 'CVE-2026-53007',
+                'CVE-2026-53008', 'CVE-2026-53009', 'CVE-2026-53025',
+                'CVE-2026-53108', 'CVE-2026-53124', 'CVE-2026-53222',
+                'CVE-2026-53285', 'CVE-2026-53292', 'CVE-2026-53308',
             ),
-            '6.18.58': ('CVE-2026-43053', 'CVE-2026-46008', 'CVE-2026-64341'),
-            '6.18.66': ('CVE-2026-100072',),
-            '6.18.67': ('CVE-2026-100073', 'CVE-2026-46153'),
+            '6.18.58': ('CVE-2025-71306', 'CVE-2026-43053', 'CVE-2026-46008', 'CVE-2026-46302', 'CVE-2026-64341'),
+            '6.18.60': ('CVE-2026-23377',),
+            '6.18.66': ('CVE-2026-100072', 'CVE-2026-53024'),
+            '6.18.67': ('CVE-2026-100073', 'CVE-2026-43042', 'CVE-2026-46153'),
         }
         for version, cves in fixed_in.items():
             if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), version) >= 0:
