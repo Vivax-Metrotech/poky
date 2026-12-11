@@ -10,9 +10,8 @@ LICENSE:${PN}-xx = "LGPL-2.1-or-later"
 LICENSE:${PN}-bin = "GPL-3.0-or-later"
 LICENSE:${PN}-openssl = "GPL-3.0-or-later"
 
-LIC_FILES_CHKSUM = "file://LICENSE;md5=71391c8e0c1cfe68077e7fce3b586283 \
-                    file://doc/COPYING;md5=1ebbd3e34237af26da5dc08a4e440464 \
-                    file://doc/COPYING.LESSER;md5=4fbd65380cdd255951079008b364516c"
+LIC_FILES_CHKSUM = "file://COPYING;md5=1ebbd3e34237af26da5dc08a4e440464 \
+                    file://COPYING.LESSERv2;md5=4bf661c1e3793e55c8d1051bc5e0ae21"
 
 DEPENDS = "nettle gmp virtual/libiconv libunistring"
 
@@ -21,54 +20,19 @@ SHRT_VER = "${@d.getVar('PV').split('.')[0]}.${@d.getVar('PV').split('.')[1]}"
 SRC_URI = "https://www.gnupg.org/ftp/gcrypt/gnutls/v${SHRT_VER}/gnutls-${PV}.tar.xz \
            file://arm_eabi.patch \
            file://0001-Creating-.hmac-file-should-be-excuted-in-target-envi.patch \
-           file://run-ptest \
-           file://Add-ptest-support.patch \
-           file://CVE-2024-12243.patch \
-           file://CVE-2025-32989.patch \
            file://04939b75417cc95b7372c6f208c4bda4579bdc34 \
-           file://0001-psk-fix-read-buffer-overrun-in-the-pre_shared_key-ex.patch \
            file://5477db1bb507a35e8833c758ce344f4b5b246d8e \
-           file://0001-x509-reject-zero-length-version-in-certificate-reque.patch \
            file://3e94dcdff862ef5d6db8b5cc8e59310b5f0cdfe2 \
-           file://CVE-2025-32988.patch \
-           file://CVE-2025-32990.patch \
-           file://CVE-2025-6395.patch \
-           file://CVE-2025-9820.patch \
-           file://CVE-2025-14831-1.patch \
-           file://CVE-2025-14831-2.patch \
-           file://CVE-2025-14831-3.patch \
-           file://CVE-2025-14831-4.patch \
-           file://CVE-2025-14831-5.patch \
-           file://CVE-2025-14831-6.patch \
-           file://CVE-2025-14831-7.patch \
-           file://CVE-2025-14831-8.patch \
-           file://CVE-2025-14831-9.patch \
-           file://CVE-2026-42009_p1.patch \
-           file://CVE-2026-42009_p2.patch \
-           file://CVE-2026-3833.patch \
-           file://CVE-2026-42010.patch \
-           file://CVE-2026-42011_p1.patch \
-           file://CVE-2026-42011_p2.patch \
-           file://CVE-2026-33846.patch \
-           file://CVE-2026-33845.patch \
-           file://CVE-2026-5419.patch \
-           file://CVE-2026-42012-pre1.patch \
-           file://CVE-2026-42012-pre2.patch \
-           file://CVE-2026-42012-pre3.patch \
-           file://CVE-2026-42012.patch \
-           file://CVE-2026-42013-pre1.patch \
-           file://CVE-2026-42013.patch \
-           file://CVE-2026-42014.patch \
-           file://CVE-2026-42015.patch \
-           file://CVE-2026-5260_p1.patch \
-           file://CVE-2026-5260_p2.patch \
            "
 
-SRC_URI[sha256sum] = "2bea4e154794f3f00180fa2a5c51fe8b005ac7a31cd58bd44cdfa7f36ebc3a9b"
+SRC_URI[sha256sum] = "ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e"
+
+SRC_URI:append:class-target = "${@bb.utils.contains('PTEST_ENABLED', '1', ' file://run-ptest file://Add-ptest-support.patch', '', d)}"
 
 inherit autotools texinfo pkgconfig gettext lib_package gtk-doc ptest
 
-PACKAGECONFIG ??= "libidn libtasn1 ${@bb.utils.filter('DISTRO_FEATURES', 'seccomp', d)}"
+# U-Boot 2026.10 mkeficapsule uses the public PKCS#11 API, including natively.
+PACKAGECONFIG ??= "libidn libtasn1 p11-kit ${@bb.utils.filter('DISTRO_FEATURES', 'seccomp', d)}"
 
 # You must also have CONFIG_SECCOMP enabled in the kernel for
 # seccomp to work.
@@ -144,5 +108,11 @@ pkg_postinst_ontarget:${PN}-fips () {
     fi
 }
 
-CVE_STATUS[CVE-2026-3832] = "fixed-version: vulnerable multi-record OCSP response handling was introduced in 3.8.8 and is not present in 3.8.4"
-CVE_STATUS[CVE-2026-1584] = "fixed-version: vulnerable code not present, introduced with 3.8.11"
+CVE_STATUS[CVE-2026-1584] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2026-33845] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2026-42009] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2026-42010] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2026-3833] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2026-3832] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2025-32989] = "fixed-version: fixed in the upstream 3.8.13 release sources"
+CVE_STATUS[CVE-2025-32990] = "fixed-version: fixed in the upstream 3.8.13 release sources"

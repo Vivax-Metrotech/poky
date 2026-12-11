@@ -3,6 +3,8 @@ From: Ravineet Singh <ravineet.a.singh@est.tech>
 Date: Tue, 10 Jan 2023 16:11:10 +0100
 Subject: [PATCH] gnutls: add ptest support
 
+Refresh the top-level Makefile context for the 3.8.13 distcheck hook.
+
 Upstream-Status: Inappropriate [embedded specific]
 Signed-off-by: Ravineet Singh <ravineet.a.singh@est.tech>
 ---
@@ -22,9 +24,9 @@ index 843193f..816b09f 100644
 +install-ptest:
 +	 $(MAKE) -C tests DESTDIR=$(DESTDIR)/tests $@
 +
- .PHONY: abi-check abi-dump-versioned abi-dump-latest pic-check symbol-check local-code-coverage-output files-update AUTHORS
+ distcheck-hook:
+ 	@test -d "$(top_srcdir)/po/.reference" || { echo "PO files are not downloaded; run ./bootstrap without --skip-po"; exit 1; }
  
- include $(top_srcdir)/cligen/cligen.mk
 diff --git a/configure.ac b/configure.ac
 index d6e03cf..e3f15fb 100644
 --- a/configure.ac
