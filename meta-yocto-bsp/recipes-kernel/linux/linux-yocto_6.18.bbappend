@@ -68,6 +68,7 @@ python () {
             # Fixing commits linked by the primary records, verified as
             # ancestors of selected maintained source e280c8952749.
             included = {
+                'CVE-2014-8171': '3812c8c8f3953921ef18544110dafc3505c1ac62 and 4942642080ea82d99ab5b653abb9a12b7ba31f4a',
                 'CVE-2018-10902': '39675f7a7c7e7702f7d5341f1e0d01db746543a0',
                 'CVE-2018-10876': '8844618d8aa7a9973e7b527d038a2a589665002c',
                 'CVE-2018-10882': 'c37e9e013469521d9adb932d17a1795c139b36db',
@@ -83,6 +84,7 @@ python () {
                 'CVE-2022-2663': '0efe125cfb99e6773a7434f3463f7c2fa28f3a43',
                 'CVE-2022-3523': '16ce101db85db694a91380aa4c89b25530871d33',
                 'CVE-2022-3435': '61b91eb33a69c3be11b259c5ea484505cd79f883',
+                'CVE-2022-1462': '716b10580283fda66f2b88140e3964f8a7f9da89, a501ab75e7624d133a5a3c7ec010687c8b961d23 and 6b9dbedbe3499fef862c4dff5217cf91f34e43b3',
                 'CVE-2022-3567': '364f997b5cfe1db0d63a390fe7c801fa2b3115f6',
                 'CVE-2022-3621': '21a87d88c2253350e115029f14fe2a10a7e6c856',
                 'CVE-2022-3624': '4f5d33f4f798b1c6d92b613f0087f639d9836971',
@@ -165,6 +167,8 @@ python () {
                 'CVE-2026-43326': 'CONFIG_SCHED_CLASS_EXT',
                 'CVE-2026-46017': 'CONFIG_TRANSPARENT_HUGEPAGE',
                 'CVE-2026-53106': 'CONFIG_BPF_SYSCALL',
+                # Driver scope: https://access.redhat.com/security/cve/cve-2026-62840
+                'CVE-2026-62840': 'CONFIG_MICROSOFT_MANA',
                 'CVE-2026-63977': 'CONFIG_ZL3073X',
                 'CVE-2026-68086': 'CONFIG_TRANSPARENT_HUGEPAGE',
                 'CVE-2026-68103': 'CONFIG_DRM_AMDGPU',
