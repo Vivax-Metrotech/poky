@@ -62,10 +62,45 @@ SRC_URI:remove:beaglebone-yocto = " \
 "
 python () {
     if d.getVar('MACHINE') == 'beaglebone-yocto':
-        for cve in ('CVE-2026-43391', 'CVE-2026-53078', 'CVE-2026-53089', 'CVE-2026-53260'):
-            d.setVarFlag('CVE_STATUS', cve, 'fixed-version: present in maintained Yocto 6.18.65 sources')
-        d.setVarFlag('CVE_STATUS', 'CVE-2026-53091',
-            'fixed-version: fixed by upstream stable 6.18.67 GSO validation')
+        if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.65') >= 0:
+            for cve in ('CVE-2026-43391', 'CVE-2026-53078', 'CVE-2026-53089', 'CVE-2026-53260'):
+                d.setVarFlag('CVE_STATUS', cve, 'fixed-version: present in maintained Yocto 6.18.65 sources')
+        if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.67') >= 0:
+            d.setVarFlag('CVE_STATUS', 'CVE-2026-53091',
+                'fixed-version: fixed by upstream stable 6.18.67 GSO validation')
+
+        # Linux CNA records checked 2026-12-11 explicitly mark these ranges
+        # unaffected through 6.18.*. NVD's CPE data has not caught up. The
+        # selected maintained source plus verified stable increments includes
+        # these fixes; do not turn this into a generic unpatched-CVE exclusion.
+        fixed_in = {
+            '6.18.40': ('CVE-2026-53005',),
+            '6.18.42': ('CVE-2026-45897', 'CVE-2026-45901', 'CVE-2026-53090'),
+            '6.18.49': ('CVE-2026-64082',),
+            '6.18.50': ('CVE-2026-43009', 'CVE-2026-64068'),
+            '6.18.52': ('CVE-2026-64210',),
+            '6.18.57': (
+                'CVE-2026-23374', 'CVE-2026-43115', 'CVE-2026-43228',
+                'CVE-2026-43299', 'CVE-2026-43308', 'CVE-2026-53017',
+                'CVE-2026-53257', 'CVE-2026-53401', 'CVE-2026-64013',
+                'CVE-2026-64019', 'CVE-2026-64020', 'CVE-2026-64040',
+                'CVE-2026-64057', 'CVE-2026-64067', 'CVE-2026-64079',
+                'CVE-2026-64117', 'CVE-2026-64123', 'CVE-2026-64146',
+                'CVE-2026-64154', 'CVE-2026-64159', 'CVE-2026-64283',
+                'CVE-2026-64325', 'CVE-2026-64388', 'CVE-2026-64400',
+                'CVE-2026-98049', 'CVE-2026-98131', 'CVE-2026-98134',
+                'CVE-2026-98162',
+            ),
+            '6.18.58': ('CVE-2026-43053', 'CVE-2026-46008', 'CVE-2026-64341'),
+            '6.18.66': ('CVE-2026-100072',),
+            '6.18.67': ('CVE-2026-100073', 'CVE-2026-46153'),
+        }
+        for version, cves in fixed_in.items():
+            if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), version) >= 0:
+                for cve in cves:
+                    d.setVarFlag('CVE_STATUS', cve,
+                        'fixed-version: Linux CNA marks 6.18.* unaffected from %s; '
+                        'https://www.cve.org/CVERecord?id=%s' % (version, cve))
 }
 
 # symbol_why.py/kconfiglib in this scarthgap tree cannot parse newer 6.18
