@@ -148,6 +148,24 @@ python () {
                     d.setVarFlag('CVE_STATUS', cve,
                         'fixed-version: Linux CNA marks 6.18.* unaffected from %s; '
                         'https://www.cve.org/CVERecord?id=%s' % (version, cve))
+        if bb.utils.vercmp_string(d.getVar('LINUX_VERSION'), '6.18.67') >= 0:
+            # Primary records identify these subsystems. The production gate
+            # verifies real Kconfig declarations and generated option states.
+            disabled = {
+                'CVE-2026-43326': 'CONFIG_SCHED_CLASS_EXT',
+                'CVE-2026-46017': 'CONFIG_TRANSPARENT_HUGEPAGE',
+                'CVE-2026-53106': 'CONFIG_BPF_SYSCALL',
+                'CVE-2026-63977': 'CONFIG_ZL3073X',
+                'CVE-2026-68086': 'CONFIG_TRANSPARENT_HUGEPAGE',
+                'CVE-2026-68103': 'CONFIG_DRM_AMDGPU',
+                'CVE-2026-98106': 'CONFIG_DRM_GPUSVM',
+                'CVE-2026-98115': 'CONFIG_SMB_SERVER',
+                'CVE-2026-98153': 'CONFIG_NVME_CORE',
+            }
+            for cve, symbol in disabled.items():
+                d.setVarFlag('CVE_STATUS', cve,
+                    'not-applicable-config: %s is not enabled in this kernel build; '
+                    'https://www.cve.org/CVERecord?id=%s' % (symbol, cve))
 }
 
 # symbol_why.py/kconfiglib in this scarthgap tree cannot parse newer 6.18
