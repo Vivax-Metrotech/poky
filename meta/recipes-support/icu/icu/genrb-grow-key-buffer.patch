@@ -1,0 +1,29 @@
+From: John Breton <john.breton@canonical.com>
+Subject: [PATCH] genrb: grow the key buffer until a long key fits
+
+Growing by only one KEY_SPACE_SIZE (64 KiB) step can leave insufficient
+space for a single long resource key, causing a heap buffer overflow.
+Keep growing the allocation until the entire key fits.
+
+This vendor security fix is separate from the parse.cpp stack overflow
+covered by CVE-2025-5222. No separate CVE is assigned in the vendor source.
+The latest ICU 79.1 reslist.cpp still contains the single-step growth.
+
+Source: https://ubuntu.com/security/notices/USN-9584-1
+Source-Archive: icu_74.2-1ubuntu3.3.debian.tar.xz
+Source-SHA256: 6acccdb9a88a8cdd2b54fa9d08a42efb42e485c47b8ce37be81c73e7ee6ca646
+Upstream-Status: Pending [vendor patch debian/patches/genrb-grow-key-buffer.patch]
+
+--- a/tools/genrb/reslist.cpp
++++ b/tools/genrb/reslist.cpp
+@@ -1260,7 +1260,9 @@
+     fKeysTop += length;
+     if (fKeysTop >= fKeysCapacity) {
+         /* overflow - resize the keys buffer */
+-        fKeysCapacity += KEY_SPACE_SIZE;
++        while (fKeysTop >= fKeysCapacity) {
++            fKeysCapacity += KEY_SPACE_SIZE;
++        }
+         fKeys = static_cast<char *>(uprv_realloc(fKeys, fKeysCapacity));
+         if(fKeys == nullptr) {
+             errorCode = U_MEMORY_ALLOCATION_ERROR;

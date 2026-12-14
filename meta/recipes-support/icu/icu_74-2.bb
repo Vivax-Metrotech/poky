@@ -6,6 +6,7 @@ same results on all platforms."
 HOMEPAGE = "http://site.icu-project.org/"
 
 LICENSE = "ICU"
+PR = "r1"
 DEPENDS = "icu-native autoconf-archive-native"
 
 CVE_PRODUCT = "international_components_for_unicode"
@@ -122,6 +123,7 @@ SRC_URI = "${BASE_SRC_URI};name=code \
            file://fix-install-manx.patch \
            file://0001-icu-Added-armeb-support.patch \
            file://CVE-2025-5222.patch \
+           file://genrb-grow-key-buffer.patch \
            file://ICU-22813_rise_buffer_sizes_pkgdata_PR3058.patch \
            "
 
