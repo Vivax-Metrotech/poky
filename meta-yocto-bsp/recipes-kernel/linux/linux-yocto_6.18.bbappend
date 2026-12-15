@@ -1,5 +1,5 @@
 FILESEXTRAPATHS:prepend:beaglebone-yocto := "${THISDIR}/fls/files:"
-PR:beaglebone-yocto = "r8"
+PR:beaglebone-yocto = "r9"
 
 COMPATIBLE_MACHINE:beaglebone-yocto = "beaglebone-yocto"
 KBRANCH:beaglebone-yocto = "v6.18/standard/beaglebone"
@@ -22,6 +22,7 @@ SRC_URI:append:beaglebone-yocto = " \
     file://0010-netfs-fix-size-accounting-and-readahead.patch \
     file://0011-io-uring-zcrx-fix-error-lifetime.patch \
     file://0012-smb-fix-range-page-cache.patch \
+    file://0013-crypto-allow-disabling-private-akcipher-operations.patch \
     file://fls-production.scc \
 "
 
@@ -237,3 +238,15 @@ python do_fls_nfs_cve_guard() {
         bb.fatal('CVE-2020-10742 source guard: recheck NFS iterator page allocation/bounds')
 }
 addtask fls_nfs_cve_guard after do_patch before do_configure do_cve_check
+
+python do_fls_rsa_policy_guard() {
+    if d.getVar('MACHINE') != 'beaglebone-yocto':
+        return
+    from pathlib import Path
+    config = (Path(d.getVar('B')) / '.config').read_text().splitlines()
+    required = ('# CONFIG_CRYPTO_AKCIPHER_PRIVATE_OPS is not set',
+                'CONFIG_CRYPTO_RSA=y', 'CONFIG_X509_CERTIFICATE_PARSER=y')
+    if any(line not in config for line in required):
+        bb.fatal('Private RSA policy requires disabled private operations and retained public verification')
+}
+addtask fls_rsa_policy_guard after do_configure before do_compile

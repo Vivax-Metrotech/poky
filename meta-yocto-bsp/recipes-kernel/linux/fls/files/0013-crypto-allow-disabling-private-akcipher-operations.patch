@@ -1,0 +1,96 @@
+From: FLS Build Maintainers <build@vivax-metrotech.com>
+Subject: [PATCH] crypto: allow disabling private akcipher operations
+
+Provide an opt-out for appliances which need public-key verification but
+never use in-kernel private RSA operations. The generic RSA implementation
+does not provide constant-time private operations. Follow the policy of
+the published RHEL-derived mitigation, adapted to the current akcipher
+and signature APIs, without changing the default for other configurations.
+
+Cover both base algorithms and template instances so a template cannot
+reintroduce a private operation. Public encryption and signature
+verification remain available. Userspace crypto is unaffected. Self-tests
+must check the explicit rejection when the policy is selected.
+
+This is attack-surface removal for CVE-2023-6240, not a constant-time RSA
+implementation. Deliberately omit a CVE fixed-status header: the product
+assessment must retain the raw finding pending qualification and review.
+
+Reference: https://people.debian.org/~benh/patches/linux-crypto-disable-private-key-operations.patch
+Upstream-Status: Inappropriate [appliance crypto API policy]
+Signed-off-by: FLS Build Maintainers <build@vivax-metrotech.com>
+---
+--- a/crypto/Kconfig
++++ b/crypto/Kconfig
+@@ -122,6 +122,18 @@ config CRYPTO_AKCIPHER
+ 	select CRYPTO_AKCIPHER2
+ 	select CRYPTO_ALGAPI
+ 
++config CRYPTO_AKCIPHER_PRIVATE_OPS
++	bool "Allow asymmetric cipher private-key operations"
++	depends on CRYPTO_AKCIPHER
++	default y
++	help
++	  Allow private-key operations through the asymmetric cipher API.
++	  Disable on appliances which only require public-key operations,
++	  to prevent use of timing-sensitive in-kernel RSA decryption and
++	  RSA signature generation. Public encryption and RSA signature
++	  verification, and all userspace cryptographic libraries, are
++	  unaffected. If unsure, say Y.
++
+ config CRYPTO_KPP2
+ 	tristate
+ 	select CRYPTO_ALGAPI2
+--- a/crypto/akcipher.c
++++ b/crypto/akcipher.c
+@@ -142,7 +142,7 @@ int crypto_register_akcipher(struct akcipher_alg *alg)
+ 
+ 	if (!alg->encrypt)
+ 		alg->encrypt = akcipher_default_op;
+-	if (!alg->decrypt)
++	if (!IS_ENABLED(CONFIG_CRYPTO_AKCIPHER_PRIVATE_OPS) || !alg->decrypt)
+ 		alg->decrypt = akcipher_default_op;
+ 	if (!alg->set_priv_key)
+ 		alg->set_priv_key = akcipher_default_set_key;
+@@ -163,6 +163,8 @@ int akcipher_register_instance(struct crypto_template *tmpl,
+ {
+ 	if (WARN_ON(!inst->free))
+ 		return -EINVAL;
++	if (!IS_ENABLED(CONFIG_CRYPTO_AKCIPHER_PRIVATE_OPS))
++		inst->alg.decrypt = akcipher_default_op;
+ 	akcipher_prepare_alg(&inst->alg);
+ 	return crypto_register_instance(tmpl, akcipher_crypto_instance(inst));
+ }
+--- a/crypto/testmgr.c
++++ b/crypto/testmgr.c
+@@ -3962,6 +3962,15 @@ static int test_akcipher_one(struct crypto_akcipher *tfm,
+ 	akcipher_request_set_crypt(req, &src, &dst, c_size, out_len_max);
+ 
+ 	err = crypto_wait_req(crypto_akcipher_decrypt(req), &wait);
++	if (!IS_ENABLED(CONFIG_CRYPTO_AKCIPHER_PRIVATE_OPS)) {
++		if (err != -ENOSYS) {
++			pr_err("alg: akcipher: private operation was not rejected: %d\n", err);
++			err = -EINVAL;
++		} else {
++			err = 0;
++		}
++		goto free_all;
++	}
+ 	if (err) {
+ 		pr_err("alg: akcipher: decrypt test failed. err %d\n", err);
+ 		goto free_all;
+@@ -4088,6 +4097,14 @@ static int test_sig_one(struct crypto_sig *tfm, const struct sig_testvec *vecs)
+ 
+ 	/* Run asymmetric signature generation */
+ 	err = crypto_sig_sign(tfm, vecs->m, vecs->m_size, sig, sig_size);
++	if (!IS_ENABLED(CONFIG_CRYPTO_AKCIPHER_PRIVATE_OPS) &&
++	    str_has_prefix(crypto_tfm_alg_name(crypto_sig_tfm(tfm)),
++			   "pkcs1(rsa,")) {
++		if (err == -ENOSYS)
++			return 0;
++		pr_err("alg: sig: private RSA operation was not rejected: %d\n", err);
++		return -EINVAL;
++	}
+ 	if (err < 0) {
+ 		pr_err("alg: sig: sign test failed: err %d\n", err);
+ 		return err;
