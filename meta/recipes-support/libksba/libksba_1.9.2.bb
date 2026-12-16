@@ -21,10 +21,9 @@ BINCONFIG = "${bindir}/ksba-config"
 inherit autotools binconfig-disabled pkgconfig texinfo
 
 UPSTREAM_CHECK_URI = "https://gnupg.org/download/index.html"
-SRC_URI = "${GNUPG_MIRROR}/${BPN}/${BPN}-${PV}.tar.bz2 \
-           file://ksba-add-pkgconfig-support.patch"
+SRC_URI = "${GNUPG_MIRROR}/${BPN}/${BPN}-${PV}.tar.bz2 file://ksba-add-pkgconfig-support.patch"
 
-SRC_URI[sha256sum] = "5dec033d211559338838c0c4957c73dfdc3ee86f73977d6279640c9cd08ce6a4"
+SRC_URI[sha256sum] = "c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122"
 
 do_configure:prepend () {
 	# Else these could be used in preference to those in aclocal-copy
@@ -32,3 +31,5 @@ do_configure:prepend () {
 }
 
 BBCLASSEXTEND = "native nativesdk"
+
+require recipes-support/gnupg/drop-unknown-suffix.inc

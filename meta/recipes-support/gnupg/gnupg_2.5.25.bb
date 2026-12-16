@@ -15,20 +15,13 @@ inherit autotools gettext texinfo pkgconfig
 
 UPSTREAM_CHECK_URI = "https://gnupg.org/download/index.html"
 SRC_URI = "${GNUPG_MIRROR}/${BPN}/${BPN}-${PV}.tar.bz2 \
-           file://0002-use-pkgconfig-instead-of-npth-config.patch \
-           file://0004-autogen.sh-fix-find-version-for-beta-checking.patch \
-           file://0001-Woverride-init-is-not-needed-with-gcc-9.patch \
-           file://CVE-2026-24882-0001.patch \
-           file://CVE-2026-24882-0002.patch \
-           file://CVE-2026-57062.patch \
-           file://CVE-2026-105712.patch \
-           file://CVE-2026-105712-regression.patch \
-           "
+    file://0002-use-pkgconfig-instead-of-npth-config.patch \
+    file://0001-Woverride-init-is-not-needed-with-gcc-9.patch"
 SRC_URI:append:class-native = " file://0001-configure.ac-use-a-custom-value-for-the-location-of-.patch \
                                 file://relocate.patch"
 SRC_URI:append:class-nativesdk = " file://relocate.patch"
 
-SRC_URI[sha256sum] = "dd17ab2e9a04fd79d39d853f599cbc852062ddb9ab52a4ddeb4176fd8b302964"
+SRC_URI[sha256sum] = "cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091"
 
 EXTRA_OECONF = "--disable-ldap \
 		--disable-ccid-driver \
@@ -90,4 +83,7 @@ BBCLASSEXTEND = "native nativesdk"
 lcl_maybe_fortify:mipsarch = ""
 
 CVE_STATUS[CVE-2022-3219] = "upstream-wontfix: Upstream doesn't seem to be keen on merging the proposed commit - https://dev.gnupg.org/T5993"
-CVE_STATUS[CVE-2025-30258] = "cpe-stable-backport: fir for this CVE was backported to version 2.4.8"
+
+EXTRA_OECONF:append = " --disable-doc"
+
+require recipes-support/gnupg/drop-unknown-suffix.inc

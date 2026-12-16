@@ -7,27 +7,23 @@ BUGTRACKER = "https://bugs.g10code.com/gnupg/index"
 SECTION = "libs"
 
 # helper program gcryptrnd and getrandom are under GPL, rest LGPL
-LICENSE = "GPL-2.0-or-later & LGPL-2.1-or-later"
-LICENSE:${PN} = "LGPL-2.1-or-later"
+LICENSE = "BSD-3-Clause & GPL-2.0-or-later & LGPL-2.1-or-later"
+LICENSE:${PN} = "BSD-3-Clause & LGPL-2.1-or-later"
 LICENSE:${PN}-dev = "GPL-2.0-or-later & LGPL-2.1-or-later"
 
-LIC_FILES_CHKSUM = "file://COPYING;md5=94d55d512a9ba36caa9b7df079bae19f \
-                    file://COPYING.LIB;md5=bbb461211a33b134d42ed5ee802b37ff \
-                    file://LICENSES;md5=ef545b6cc717747072616519a1256d69 \
-                    "
+LIC_FILES_CHKSUM = "file://COPYING;md5=570a9b3749dd0463a1778803b12a6dce \
+    file://COPYING.LIB;md5=4bf661c1e3793e55c8d1051bc5e0ae21 \
+    file://LICENSES;md5=382d1502190eca7e776cfe96e97a0b81"
 
 DEPENDS = "libgpg-error"
 
 UPSTREAM_CHECK_URI = "https://gnupg.org/download/index.html"
-SRC_URI = "${GNUPG_MIRROR}/libgcrypt/libgcrypt-${PV}.tar.bz2 \
-           file://0001-libgcrypt-fix-m4-file-for-oe-core.patch \
-           file://0004-tests-Makefile.am-fix-undefined-reference-to-pthread.patch \
-           file://no-native-gpg-error.patch \
-           file://no-bench-slope.patch \
-           file://run-ptest \
-           file://0002-random-cipher-handle-substitution-in-sed-command.patch \
-           "
-SRC_URI[sha256sum] = "d6d2f835a79711ceba54b53d1081d388d24fb0341d79a268a6557e12908a90a0"
+SRC_URI = "${GNUPG_MIRROR}/${BPN}/${BPN}-${PV}.tar.bz2 \
+    file://0001-libgcrypt-fix-m4-file-for-oe-core.patch \
+    file://0004-tests-Makefile.am-fix-undefined-reference-to-pthread.patch \
+    file://0001-tests-Fix-link-errors-for-t-thread-local.patch \
+    file://no-native-gpg-error.patch file://no-bench-slope.patch file://run-ptest"
+SRC_URI[sha256sum] = "e44f3071bd66b6b06b7982af42bef28001984f7ea240f9fa74b575202686cbdd"
 
 BINCONFIG = "${bindir}/libgcrypt-config"
 
@@ -53,3 +49,5 @@ do_install_ptest() {
 FILES:${PN}-dev += "${bindir}/hmac256 ${bindir}/dumpsexp"
 
 BBCLASSEXTEND = "native nativesdk"
+
+require recipes-support/gnupg/drop-unknown-suffix.inc
